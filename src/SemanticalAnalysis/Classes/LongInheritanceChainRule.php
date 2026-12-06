@@ -16,6 +16,10 @@ use PHPStan\Rules\RuleErrorBuilder;
  * - Classes with inheritance chains longer than the configured threshold
  * - Suggests refactoring to composition or other design patterns when inheritance depth becomes excessive
  *
+ * Only the project's own hierarchy counts: the walk stops at the first parent that
+ * lives in vendor/ or is a PHP-internal class. Framework base classes such as
+ * Filament's CreateRecord or Livewire's Component are not the project's design choice.
+ *
  * @trigger dev-assets/triggers/LongInheritanceChainRule_trigger.php
  * @implements Rule<Class_>
  */
@@ -102,6 +106,13 @@ class LongInheritanceChainRule implements Rule
         return str_contains($namespace, 'Test') || str_contains($namespace, 'Tests');
     }
 
+    private function isExternal(\PHPStan\Reflection\ClassReflection $classReflection): bool
+    {
+        $fileName = $classReflection->getFileName();
+
+        return $fileName === null || str_contains(str_replace('\\', '/', $fileName), '/vendor/');
+    }
+
     private function countInheritanceChain(\PHPStan\Reflection\ClassReflection $classReflection): int
     {
         $count = 0;
@@ -125,6 +136,11 @@ class LongInheritanceChainRule implements Rule
             // Stop if parent ends with "Exception"
             if (str_ends_with($parentClass->getName(), 'Exception')) {
                 return 0;
+            }
+
+            // Framework/library parents are outside the project's control: count them once, then stop
+            if ($this->isExternal($parentClass)) {
+                break;
             }
 
             $currentClass = $parentClass;
