@@ -43,6 +43,14 @@ final class ClassOverridesFieldOfSuperClassRule implements Rule
             return [];
         }
 
+        foreach ($node->attrGroups as $group) {
+            foreach ($group->attrs as $attribute) {
+                if ($scope->resolveName($attribute->name) === 'Override') {
+                    return [];
+                }
+            }
+        }
+
         $propertyName = $node->props[0]->name->toString();
         $errors = [];
 

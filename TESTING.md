@@ -12,6 +12,18 @@ docker run --rm -v $(pwd):/app -w /app michabbb/frankenphplaravel:8.5 \
 
 This runs **all rules** against **all trigger files** in a single PHPStan invocation and takes approximately **3 seconds**.
 
+## Regression checks for intentional overrides
+
+Run the focused checks from the package root in the same container.
+
+```bash
+vendor/bin/phpstan analyse -c dev-assets/regressions/intentional-overrides.neon --no-progress
+```
+
+The fixture pairs each accepted pattern with a real violation. Each inline
+`@phpstan-ignore` names an expected diagnostic. An unexpected finding or a
+missing expected diagnostic fails the check.
+
 ## How It Works
 
 ### Architecture

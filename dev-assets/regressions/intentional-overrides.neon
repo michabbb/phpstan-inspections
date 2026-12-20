@@ -1,0 +1,11 @@
+parameters:
+    level: 0
+    phpVersion: 80500
+    paths:
+        - intentional-overrides.php
+    reportUnmatchedIgnoredErrors: true
+
+rules:
+    - macropage\PHPStan\Inspections\LanguageConstructions\StaticInvocationViaThisRule
+    - macropage\PHPStan\Inspections\SemanticalAnalysis\Classes\ClassOverridesFieldOfSuperClassRule
+    - macropage\PHPStan\Inspections\SemanticalAnalysis\UnusedFunctionParameterRule

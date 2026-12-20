@@ -75,6 +75,13 @@ class UnusedFunctionParameterRule implements Rule
             return [];
         }
 
+        // A public method that only rejects the operation keeps its API signature.
+        if ($node instanceof Node\Stmt\ClassMethod && $node->isPublic()
+            && count($stmts) === 1 && $stmts[0] instanceof Node\Stmt\Expression
+            && $stmts[0]->expr instanceof Node\Expr\Throw_) {
+            return [];
+        }
+
         // Find all used variable names in the function/method body
         $usedVariableNames = $this->findUsedVariables($stmts);
 

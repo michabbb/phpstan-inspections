@@ -120,6 +120,12 @@ final class StaticInvocationViaThisRule implements Rule
         $declaringClass = $methodReflection->getDeclaringClass();
         $className = $declaringClass->getName();
 
+        // Larastan also marks forwarded builder calls and local scopes as static.
+        if ($declaringClass->is('Illuminate\Database\Eloquent\Builder')) {
+            $name = $methodReflection->getName();
+            return !$declaringClass->hasNativeMethod($name) || !$declaringClass->getNativeMethod($name)->isStatic();
+        }
+
         // Check for Eloquent Model methods
         if (str_starts_with($className, 'Illuminate\\Database\\Eloquent\\Model')) {
             return true;
